@@ -50,19 +50,66 @@ jobs:
           upload-artifact: true
           upload-release-assets: false
 
+      # === TRIVY SBOM SCANNER ===
+      - name: Run Trivy SBOM Scanner
+        id: trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: 'sbom'
+          scan-ref: 'sbom.cyclonedx.json'
+          format: 'sarif'
+          output: 'trivy-sbom-results.sarif'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          exit-code: '0'
+
+      - name: Check if Trivy SBOM SARIF exists
+        id: check_trivy_sarif
+        run: |
+          if [ -f "trivy-sbom-results.sarif" ] && [ -s "trivy-sbom-results.sarif" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "✅ Trivy SBOM SARIF file generated successfully"
+            echo "File size: $(wc -c < trivy-sbom-results.sarif) bytes"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "⚠️ Trivy SBOM SARIF file not found or empty"
+          fi
+
+      - name: Upload Trivy SBOM SARIF
+        if: steps.check_trivy_sarif.outputs.exists == 'true'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-sbom-results.sarif'
+          category: trivy-sbom-scan
+
+      # === GRYPE SBOM SCANNER ===
       - name: Run Grype Vulnerability Scanner
         uses: anchore/scan-action@v4
         id: grype
+        continue-on-error: true
         with:
           sbom: sbom.cyclonedx.json
           fail-build: false
-          severity-cutoff: critical
+          severity-cutoff: medium
+
+      - name: Check if Grype SARIF exists
+        id: check_grype_sarif
+        if: always()
+        run: |
+          if [ -n "${{ steps.grype.outputs.sarif }}" ] && [ -f "${{ steps.grype.outputs.sarif }}" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "✅ Grype SARIF available: ${{ steps.grype.outputs.sarif }}"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "⚠️ Grype SARIF not available"
+          fi
 
       - name: Upload Grype SARIF Report
-        if: always()
+        if: steps.check_grype_sarif.outputs.exists == 'true'
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: ${{ steps.grype.outputs.sarif }}
+          category: grype-sbom-scan
 
       - name: Generate Vulnerability Report Summary
         if: always()
