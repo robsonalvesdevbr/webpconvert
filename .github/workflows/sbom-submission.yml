@@ -84,7 +84,7 @@ jobs:
 
       # === GRYPE SBOM SCANNER ===
       - name: Run Grype Vulnerability Scanner
-        uses: anchore/scan-action@v4
+        uses: anchore/scan-action@v7
         id: grype
         continue-on-error: true
         with:
