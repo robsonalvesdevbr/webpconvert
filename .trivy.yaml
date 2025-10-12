@@ -1,0 +1,50 @@
+# Trivy configuration for webpconvert project
+# This file configures security scanning for vulnerabilities, secrets, and misconfigurations
+
+# Scanner types to enable
+scan:
+  # Security scanners to run
+  security:
+    - vuln        # Vulnerability scanning in dependencies
+    - secret      # Secret and credential detection
+    - misconfig   # Misconfiguration detection
+
+# Vulnerability database settings
+db:
+  # Skip database update (use cached version in CI)
+  skip-update: false
+
+# Output settings
+format: sarif
+output: trivy-results.sarif
+
+# Severity levels to report
+severity:
+  - CRITICAL
+  - HIGH
+  - MEDIUM
+
+# Exit code configuration
+# Set to 0 to prevent CI failures on vulnerabilities found
+exit-code: 0
+
+# Vulnerability scanner settings
+vulnerability:
+  # Dependency types to scan
+  type:
+    - os       # OS packages
+    - library  # Application dependencies
+
+# Secret scanning configuration
+secret:
+  # Use custom secret scanning rules
+  config: .trivy-secret.yaml
+
+# Ignore unfixed vulnerabilities
+# Set to false to report all vulnerabilities regardless of fix availability
+ignore-unfixed: false
+
+# Go-specific settings
+go:
+  # Enable Go module scanning
+  enabled: true
