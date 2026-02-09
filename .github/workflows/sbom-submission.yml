@@ -33,7 +33,7 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
 
       - name: Generate and Submit SBOM to GitHub
-        uses: anchore/sbom-action@v0.20.6
+        uses: anchore/sbom-action@v0.22.2
         with:
           format: spdx-json
           output-file: sbom.spdx.json
@@ -43,7 +43,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@v0.20.6
+        uses: anchore/sbom-action@v0.22.2
         with:
           format: cyclonedx-json
           output-file: sbom.cyclonedx.json
