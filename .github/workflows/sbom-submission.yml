@@ -53,7 +53,7 @@ jobs:
       # === TRIVY SBOM SCANNER ===
       - name: Run Trivy SBOM Scanner
         id: trivy
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@0.34.0
         continue-on-error: true
         with:
           scan-type: 'sbom'
